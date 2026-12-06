@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaultX | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+    <h2>VaultX.</h2>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+
+<main class="dashboard">
+
+    <h1>Your Password Vault</h1>
+    <p class="subtitle">Manage all your accounts in one secure place.</p>
+
+    <section class="add-card">
+        <h2>Add New Account</h2>
+
+        <form action="{{ url_for('add_password') }}" method="POST">
+
+            <input type="text"
+                   name="website"
+                   placeholder="Website (e.g. Google)"
+                   required>
+
+            <input type="text"
+                   name="username"
+                   placeholder="Username or Email"
+                   required>
+
+            <div class="password-input">
+                <input type="password"
+                       id="newPassword"
+                       name="password"
+                       placeholder="Password"
+                       required>
+
+                <button type="button" onclick="generatePassword()">
+                    Generate
+                </button>
+            </div>
+
+            <button type="submit">Save Password</button>
+
+        </form>
+    </section>
+
+    <section class="vault-section">
+        <h2>Saved Accounts ({{ accounts|length }})</h2>
+
+        {% for account in accounts %}
+        <div class="account-card">
+
+            <div class="account-info">
+                <h3>{{ account.website }}</h3>
+                <p>{{ account.username }}</p>
+
+                <input type="password"
+                       value="{{ account.password }}"
+                       readonly
+                       class="saved-password">
+
+                <button type="button"
+                        onclick="togglePassword(this)">
+                    Show / Hide
+                </button>
+            </div>
+
+            <form action="{{ url_for('delete_password', password_id=account.id) }}"
+                  method="POST"
+                  onsubmit="return confirm('Delete this account?')">
+
+                <button type="submit" class="delete-btn">
+                    Delete
+                </button>
+            </form>
+
+        </div>
+        {% else %}
+        <p class="empty">No accounts saved yet.</p>
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<script>
+    async function generatePassword() {
+        try {
+            const response = await fetch("/generate");
+            const data = await response.json();
+
+            document.getElementById("newPassword").value = data.password;
+        } catch (error) {
+            alert("Could not generate password.");
+        }
+    }
+
+    function togglePassword(button) {
+        const input = button.previousElementSibling;
+
+        input.type = input.type === "password" ? "text" : "password";
+    }
+</script>
+
+</body>
+</html>

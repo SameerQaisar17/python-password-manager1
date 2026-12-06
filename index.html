@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaultX | Secure Password Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+    <h2>VaultX.</h2>
+</nav>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <span class="tag">YOUR DIGITAL SECURITY</span>
+
+        <h1>Create Your Vault</h1>
+        <p>Set a strong master password to secure your accounts.</p>
+
+        <form action="{{ url_for('setup') }}" method="POST">
+            <label>Master Password</label>
+            <input type="password"
+                   name="master_password"
+                   minlength="12"
+                   placeholder="Create a strong password"
+                   required>
+
+            <button type="submit">Create Secure Vault</button>
+        </form>
+
+        <p class="hint">Use at least 12 characters. Remember your master password!</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+</main>
+
+</body>
+</html>
